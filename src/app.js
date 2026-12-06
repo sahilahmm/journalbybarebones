@@ -46,8 +46,8 @@ function say(t, ms = 1100) { msg = t; clearTimeout(msgT); msgT = setTimeout(() =
 function drawPill() {
   const e = entry(today());
   const label = msg ||
-    (pen ? (pen === 'red' ? 'Bad day' : 'Good day') + ' · tap a date'
-      : e.mood === 'red' ? 'Today was rough' : e.mood === 'green' ? 'Today was good' : 'How was today?');
+    (pen ? (pen === 'red' ? 'Rough day?' : 'Good day?')
+      : e.mood === 'red' ? 'Rough today' : e.mood === 'green' ? 'Good today' : "How's today?");
   PP.innerHTML = '<span></span>';
   PP.firstChild.textContent = label;
   PC.querySelectorAll('.pen').forEach(b => {
@@ -75,7 +75,7 @@ function drawHeader() {
   $('#mt').textContent = MONTH(vy, vm);
   $('#yr').textContent = vy;
   const cur = vy === now.getFullYear() && vm === now.getMonth();
-  NEXT.disabled = cur;
+  NEXT.hidden = cur;   // can't go past this month
 }
 function drawCal(dir) {
   const lead = new Date(vy, vm, 1).getDay(), n = new Date(vy, vm + 1, 0).getDate(), tk = today();
