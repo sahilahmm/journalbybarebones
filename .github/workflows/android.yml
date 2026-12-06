@@ -1,0 +1,48 @@
+name: Android APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KS_PASS: 8e01f1824198a18ca5c7a3e9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: NDK
+        run: |
+          SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -1); yes | $SM --licenses >/dev/null; $SM "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm install
+      - name: Icons and Android project
+        run: |
+          npx --yes @tauri-apps/cli@2 icon app-icon.png
+          npx --yes @tauri-apps/cli@2 android init
+      - name: Launcher icon
+        run: |
+          # `tauri android init` ignores the generated icons, so copy them over the template defaults
+          res=src-tauri/gen/android/app/src/main/res
+          cp -r src-tauri/icons/android/. $res/
+          rm -f $res/mipmap-anydpi-v26/ic_launcher_round.xml
+      - name: Build release (arm64, shrunk)
+        run: npx --yes @tauri-apps/cli@2 android build --apk --target aarch64
+      - name: Align and sign
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          in=$(find src-tauri/gen/android -name '*unsigned.apk' | head -1)
+          $BT/zipalign -p -f 4 "$in" aligned.apk
+          $BT/apksigner sign --ks signing/journal.jks --ks-pass env:KS_PASS --ks-key-alias journal --out Journal-by-BareBones-0.1-beta.apk aligned.apk
+          ls -la Journal-by-BareBones-0.1-beta.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Journal-apk, path: Journal-by-BareBones-0.1-beta.apk }
+      - name: Release v0.1-beta
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete v0.1-beta --cleanup-tag -y || true
+          gh release create v0.1-beta Journal-by-BareBones-0.1-beta.apk --prerelease --title "Journal by BareBones 0.1 beta" --notes "Calendar journal. Red and green pencils colour your days, write notes on any day. Everything stays on your phone."
