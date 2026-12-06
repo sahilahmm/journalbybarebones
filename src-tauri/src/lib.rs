@@ -13,7 +13,7 @@ fn journal_path(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 #[tauri::command]
-fn journal_load(app: AppHandle, lock: State<Lock>) -> Result<store::Journal, String> {
+fn journal_load(app: AppHandle, lock: State<'_, Lock>) -> Result<store::Journal, String> {
     let _g = lock.0.lock().map_err(|e| e.to_string())?;
     Ok(store::load(&journal_path(&app)?))
 }
@@ -21,7 +21,7 @@ fn journal_load(app: AppHandle, lock: State<Lock>) -> Result<store::Journal, Str
 #[tauri::command]
 fn journal_save_day(
     app: AppHandle,
-    lock: State<Lock>,
+    lock: State<'_, Lock>,
     date: String,
     mood: String,
     note: String,
