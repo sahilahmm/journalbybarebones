@@ -1,11 +1,52 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Journal</title><link rel="stylesheet" href="style.css"></head>
-<body><div id="top"></div>
-<main id="main">
-<header id="hd"><div class="mid"><h1 id="mt"></h1><small id="yr"></small></div><div id="hb"><button id="thm" aria-label="Switch light or dark"></button></div></header>
-<div id="wk"></div><div id="cal"></div><div id="sum"></div><section id="card"></section>
-</main>
-<div id="dock"><div id="nav"><button id="prev" aria-label="Previous month"></button><button id="next" aria-label="Next month" hidden></button></div><nav id="pill"><div id="pp"></div><div id="pc"></div></nav></div>
+<title>Journal</title>
+<script>try{if(localStorage.getItem('lock')==='1')document.documentElement.classList.add('locked')}catch(e){}</script>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="top"></div>
+<nav id="tabs"><button data-p="0">You</button><button data-p="1" class="on">Journal</button><button data-p="2">Calm</button></nav>
+
+<div id="pages">
+  <section class="page" id="p0"><div class="in" id="you"></div></section>
+  <section class="page" id="p1"><div class="in">
+    <header id="hd">
+      <h1 class="ttl"><span id="mt"></span> <small id="yr"></small></h1>
+      <div id="hb"><button class="ib" id="sbtn" aria-label="Search"></button><button class="ib" id="thm" aria-label="Dark mode. Double tap for settings"></button></div>
+    </header>
+    <div id="wk"></div><div id="cal"></div><div id="sum"></div><section id="card"></section>
+  </div></section>
+  <section class="page" id="p2"><div class="in" id="calm"></div></section>
+</div>
+
+<div id="dock">
+  <div id="nav"><button id="prev" aria-label="Previous month"></button><button id="next" aria-label="Next month"></button></div>
+  <nav id="pill"><div id="pp"></div><div id="pc"></div></nav>
+</div>
+
+<input id="file" type="file" accept="image/*" multiple hidden>
+
+<div class="ov" id="srch">
+  <div id="sres"></div>
+  <div id="sbar">
+    <div id="schips"></div>
+    <div id="srow"><input id="sq" type="search" placeholder="Search everything you wrote" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="rb" id="sx" aria-label="Close search"></button></div>
+  </div>
+</div>
+
+<div class="ov" id="set">
+  <div class="oh"><button class="rb" id="setx" aria-label="Back"></button><h2>Settings</h2></div>
+  <div class="in" id="setb"></div>
+</div>
+
+<div class="ov" id="view">
+  <img id="vimg" alt="Photo">
+  <div id="vbar"><button class="rb" id="vx" aria-label="Close"></button><button class="rb wide" id="vdel"></button></div>
+</div>
+
+<div id="lock">
+  <svg viewBox="0 0 424 304" width="96" height="69" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M11 11Q111-13 212 11Q313-13 413 11M11 293Q111 317 212 293Q313 317 413 293M11 11C73 101 73 203 11 293M413 11C351 101 351 203 413 293M212 11V293"/></svg>
+  <h2>Journal</h2><p id="lockmsg">Locked</p><button class="btn" id="unlock">Unlock</button>
+</div>
 <script src="app.js"></script></body></html>

@@ -30,6 +30,11 @@ jobs:
           res=src-tauri/gen/android/app/src/main/res
           cp -r src-tauri/icons/android/. $res/
           rm -f $res/mipmap-anydpi-v26/ic_launcher_round.xml
+      - name: Biometric permission
+        run: |
+          m=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          grep -q USE_BIOMETRIC $m || sed -i '0,/<application/s//<uses-permission android:name="android.permission.USE_BIOMETRIC" \/>\n    <application/' $m
+          grep -n "USE_BIOMETRIC" $m
       - name: Build release (arm64, shrunk)
         run: npx --yes @tauri-apps/cli@2 android build --apk --target aarch64
       - name: Align and sign
